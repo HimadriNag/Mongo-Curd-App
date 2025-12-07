@@ -23,7 +23,10 @@ app.post("/student-insert",async(req,res)=>{
     let studentCollection=myDB.collection("student-himadri")
     let{sName,sEmail}=req.body
     let obj={sName,sEmail}
-    console.log(obj)
+    let checkEmail=await studentCollection.findOne({sEmail})
+    if(checkEmail){
+        return res.send({status:0,msg:"Email Id already exist.."})
+    }
     let insertRes=await studentCollection.insertOne(obj)
     let resObj={
         status:1,
@@ -37,13 +40,35 @@ app.delete("/student-delete/:id",async(req,res)=>{
     let myDB=await dbConnection()
     let studentCollection=myDB.collection("student-himadri")
     let delRes=await studentCollection.deleteOne({_id:new ObjectId(id)})
-     let resObj={
+    let resObj={
         status:1,
         msg:"Data Delete",
         delRes
     }
     
     res.send(resObj)
+})
+app.put("/student-update/:id",async(req,res)=>{
+    let {id}=req.params;
+    let{sName,sEmail}=req.body;
+    let obj={};
+    if(sName!=="" && sName!==undefined && sName!==null){
+        obj['sName']=sName
+    }
+    if(sEmail!=="" && sEmail!==undefined && sEmail!==null){
+        obj['sEmail']=sEmail
+    }
+    let myDB=await dbConnection();
+    let studentCollection=myDB.collection("student-himadri");
+    let updateRes=await studentCollection.updateOne({_id:new ObjectId(id)},{$set:obj})
+    let resObj={
+        status:1,
+        msg:"Data Update",
+        updateRes
+    }
+    res.send(resObj)
+    
+
 })
 
 app.listen("3000")
