@@ -1,5 +1,6 @@
 const express=require('express')
-const {dbConnection}=require('./dbConnection')
+const {dbConnection}=require('./dbConnection');
+const { ObjectId } = require('mongodb');
 
 let app=express();
 
@@ -29,6 +30,19 @@ app.post("/student-insert",async(req,res)=>{
         msg:"Data Insert",
         insertRes
     }
+    res.send(resObj)
+})
+app.delete("/student-delete/:id",async(req,res)=>{
+    let {id}=req.params; // { id: '3' }
+    let myDB=await dbConnection()
+    let studentCollection=myDB.collection("student-himadri")
+    let delRes=await studentCollection.deleteOne({_id:new ObjectId(id)})
+     let resObj={
+        status:1,
+        msg:"Data Delete",
+        delRes
+    }
+    
     res.send(resObj)
 })
 
